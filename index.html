@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title> 시계 · 달력</title>
+  <title>할아버지 큰 글씨 시계 · 달력</title>
   <link
     rel="icon"
     type="image/svg+xml"
@@ -15,8 +15,8 @@
       --sky-top: #1d284d;
       --sky-mid: #463a6b;
       --sky-bot: #c97b63;
-      --card-bg: rgba(15, 22, 42, 0.42);
-      --card-border: rgba(255, 255, 255, 0.24);
+      --card-bg: rgba(15, 22, 42, 0.48);
+      --card-border: rgba(255, 255, 255, 0.25);
       --text-main: #ffffff;
       --accent: #ffe082;
       --today-bg: #ffe082;
@@ -54,6 +54,7 @@
       transition: background 1s ease;
     }
 
+    /* 배경 하늘 및 풍경 레이어 */
     .sky-layer {
       position: fixed;
       inset: 0;
@@ -157,22 +158,23 @@
       height: clamp(96px, 18vh, 180px);
     }
 
+    /* 메인 컨테이너: 시계 카드와 달력 카드 완전 분리 */
     .app {
       position: relative;
       z-index: 1;
       width: 100%;
-      height: 100%;
-      padding: 10px 12px 14px;
-      display: grid;
-      grid-template-rows: auto minmax(0, 1fr);
-      gap: 10px;
+      height: 100dvh;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
     @media (min-width: 820px) and (orientation: landscape) {
       .app {
         padding: 18px 22px;
-        grid-template-columns: 1fr 1.08fr;
-        grid-template-rows: minmax(0, 1fr);
+        flex-direction: row;
+        align-items: stretch;
         gap: 18px;
       }
     }
@@ -183,25 +185,27 @@
       border-radius: 24px;
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), inset 0 0 18px var(--glow-color);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
-      min-height: 0;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24), inset 0 0 18px var(--glow-color);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
     }
 
+    /* 시계 영역 */
     .clock-card {
+      flex: 0 0 auto;
       width: 100%;
-      padding: 14px 16px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       text-align: center;
     }
 
     @media (min-width: 820px) and (orientation: landscape) {
       .clock-card {
-        gap: 16px;
+        flex: 1 1 46%;
+        gap: 18px;
         padding: 20px 24px;
       }
     }
@@ -209,10 +213,10 @@
     .date-top {
       width: 100%;
       text-align: center;
-      font-size: clamp(1.25rem, 3.5vw, 2.5rem);
+      font-size: clamp(1.3rem, 3.6vw, 2.5rem);
       font-weight: 800;
       letter-spacing: -0.02em;
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
     .time-row {
@@ -225,7 +229,7 @@
     }
 
     .ampm {
-      font-size: clamp(1.3rem, 3.6vw, 2.8rem);
+      font-size: clamp(1.35rem, 3.6vw, 2.8rem);
       font-weight: 800;
       color: var(--accent);
       margin-right: 10px;
@@ -238,7 +242,7 @@
     }
 
     .time-hm {
-      font-size: clamp(3.1rem, 11.5vw, 8.5rem);
+      font-size: clamp(3.2rem, 11.5vw, 8.2rem);
       font-weight: 900;
       letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
@@ -254,69 +258,119 @@
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.28);
-      font-size: clamp(1.15rem, 3vw, 2.2rem);
+      font-size: clamp(1.15rem, 3vw, 2.1rem);
       font-weight: 800;
       color: var(--accent);
       line-height: 1.1;
     }
 
+    /* 달력 영역 */
     .calendar-card {
-      padding: 10px 12px;
-      display: grid;
-      grid-template-rows: auto auto minmax(0, 1fr);
-      gap: 6px;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
     }
 
     @media (min-width: 820px) and (orientation: landscape) {
       .calendar-card {
+        flex: 1 1 54%;
         padding: 18px 22px;
         gap: 10px;
       }
     }
 
     .cal-header {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 1.25rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+
+    .nav-btn:active:not(:disabled) {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
     .cal-month {
-      font-size: clamp(1.15rem, 3vw, 2.1rem);
+      font-size: clamp(1.25rem, 3.2vw, 2.15rem);
       font-weight: 800;
       line-height: 1.1;
+      min-width: 6.5em;
+      text-align: center;
     }
 
     .today-pill {
-      padding: 4px 12px;
+      padding: 7px 14px;
       border-radius: 999px;
+      border: none;
       background: var(--today-bg);
       color: var(--today-text);
-      font-size: clamp(0.85rem, 2vw, 1.25rem);
+      font-size: clamp(0.9rem, 2.1vw, 1.3rem);
       font-weight: 800;
       text-shadow: none;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .today-pill.is-other-month {
+      background: #ffffff;
+      color: #1b2236;
     }
 
     .weekdays {
+      flex: 0 0 auto;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
-      font-size: clamp(0.95rem, 2.4vw, 1.65rem);
+      font-size: clamp(1rem, 2.5vw, 1.65rem);
       font-weight: 800;
-      padding-bottom: 4px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
     }
 
     .weekdays .cal-sun-col { color: var(--holiday-color); }
     .weekdays .cal-sat-col { color: var(--sat-color); }
 
     .days-grid {
+      flex: 1 1 auto;
+      min-height: 0;
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       grid-template-rows: repeat(5, minmax(0, 1fr));
       gap: 4px;
       width: 100%;
-      height: 100%;
     }
 
     .days-grid.six-weeks {
@@ -326,28 +380,29 @@
     .day-cell {
       width: 100%;
       height: 100%;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
-      padding: 2px 1px;
+      padding: 2px;
       border-radius: 12px;
       overflow: hidden;
     }
 
     .cal-day-num {
-      font-size: clamp(1.05rem, 2.9vw, 2.15rem);
+      font-size: clamp(1.1rem, 3vw, 2.15rem);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      line-height: 1;
+      line-height: 1.05;
     }
 
     .cal-holiday-name {
-      font-size: clamp(0.62rem, 1.3vw, 0.88rem);
+      font-size: clamp(0.68rem, 1.4vw, 0.92rem);
       font-weight: 700;
-      line-height: 1.05;
-      min-height: 1.05em;
+      line-height: 1.1;
+      min-height: 1.1em;
       max-width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -381,6 +436,7 @@
       color: #b42318;
     }
 
+    /* 관리자 설정 버튼 및 모달 */
     .admin-btn {
       position: fixed;
       right: 10px;
@@ -390,8 +446,8 @@
       height: 36px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.45);
-      color: rgba(255, 255, 255, 0.8);
+      background: rgba(15, 23, 42, 0.5);
+      color: rgba(255, 255, 255, 0.85);
       font-size: 1rem;
       cursor: pointer;
       display: flex;
@@ -404,7 +460,7 @@
       position: fixed;
       inset: 0;
       z-index: 30;
-      background: rgba(0, 0, 0, 0.5);
+      background: rgba(0, 0, 0, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
@@ -417,7 +473,7 @@
       width: 100%;
       max-width: 380px;
       background: #1a2238;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 22px;
       padding: 20px;
       color: #fff;
@@ -480,7 +536,6 @@
   <div class="sky-layer" aria-hidden="true">
     <div class="sky-stars"></div>
 
-    <!-- 부드러운 해 -->
     <svg class="sky-sun" viewBox="0 0 120 120">
       <circle cx="60" cy="60" r="46" fill="#ffe082" opacity="0.28" />
       <circle cx="60" cy="60" r="34" fill="#ffd54f" />
@@ -491,7 +546,6 @@
       <path d="M55 66 Q60 71 65 66" fill="none" stroke="#3d314a" stroke-width="2.6" stroke-linecap="round" />
     </svg>
 
-    <!-- 부드러운 달 -->
     <svg class="sky-moon" viewBox="0 0 120 120">
       <circle cx="60" cy="60" r="44" fill="#fff8dc" opacity="0.2" />
       <circle cx="60" cy="60" r="34" fill="#fff3bf" />
@@ -505,7 +559,6 @@
     <div class="sky-cloud c1"></div>
     <div class="sky-cloud c2"></div>
 
-    <!-- 차분한 언덕과 작은 집 -->
     <svg class="sky-scenery" viewBox="0 0 1200 180" preserveAspectRatio="none">
       <path d="M0,115 Q300,45 640,105 T1200,85 L1200,180 L0,180 Z" fill="var(--hill-back)" style="transition: fill 1s ease;" />
       <path d="M0,138 Q380,88 780,130 T1200,116 L1200,180 L0,180 Z" fill="var(--hill-front)" style="transition: fill 1s ease;" />
@@ -535,10 +588,14 @@
       </div>
     </section>
 
-    <section class="card calendar-card" aria-label="달력">
+    <section id="calendarCard" class="card calendar-card" aria-label="달력">
       <div class="cal-header">
-        <div id="calMonth" class="cal-month"></div>
-        <div id="todayPill" class="today-pill"></div>
+        <div class="cal-nav">
+          <button type="button" id="prevMonthBtn" class="nav-btn" aria-label="이전 달">◀</button>
+          <div id="calMonth" class="cal-month"></div>
+          <button type="button" id="nextMonthBtn" class="nav-btn" aria-label="다음 달">▶</button>
+        </div>
+        <button type="button" id="todayPill" class="today-pill"></button>
       </div>
       <div class="weekdays">
         <div class="cal-sun-col">일</div>
@@ -588,6 +645,9 @@
 
   <script>
     const STORAGE_KEY = "grandpa_clock_hour_mode_v1";
+    const MIN_YEAR = 2026;
+    const MAX_YEAR = 2027;
+
     let savedMode = "12";
     try {
       if (localStorage.getItem(STORAGE_KEY) === "24") savedMode = "24";
@@ -595,8 +655,12 @@
 
     let hourMode = savedMode;
     let previewPeriod = "auto";
-    let lastRenderedDayKey = "";
+    let viewYear = null;
+    let viewMonthIndex = null;
+    let lastTodayKey = "";
+    let lastRenderStateKey = "";
 
+    // 2026~2027 대한민국 공휴일 및 대체공휴일
     const KR_HOLIDAYS = {
       "2026-01-01": "신정",
       "2026-02-16": "설날 연휴",
@@ -604,7 +668,7 @@
       "2026-02-18": "설날 연휴",
       "2026-03-01": "삼일절",
       "2026-03-02": "대체공휴일",
-      "2026-05-01": "노동절",
+      "2026-05-01": "근로자의 날",
       "2026-05-05": "어린이날",
       "2026-05-24": "부처님오신날",
       "2026-05-25": "대체공휴일",
@@ -627,7 +691,7 @@
       "2027-02-08": "설날 연휴",
       "2027-02-09": "대체공휴일",
       "2027-03-01": "삼일절",
-      "2027-05-01": "노동절",
+      "2027-05-01": "근로자의 날",
       "2027-05-05": "어린이날",
       "2027-05-13": "부처님오신날",
       "2027-06-06": "현충일",
@@ -751,19 +815,79 @@
       document.getElementById("periodText").textContent = theme.label;
     }
 
-    function renderCalendar(kr) {
-      const { year, monthIndex, date, weekday } = kr;
-      const dayKey = `${year}-${monthIndex + 1}-${date}`;
-      if (dayKey === lastRenderedDayKey) return;
-      lastRenderedDayKey = dayKey;
+    function clampViewMonth(y, m) {
+      if (y < MIN_YEAR) return { year: MIN_YEAR, monthIndex: 0 };
+      if (y > MAX_YEAR) return { year: MAX_YEAR, monthIndex: 11 };
+      return { year: y, monthIndex: m };
+    }
 
+    function changeMonth(delta) {
+      const kr = getKoreaNow();
+      if (viewYear === null || viewMonthIndex === null) {
+        viewYear = kr.year;
+        viewMonthIndex = kr.monthIndex;
+      }
+      let nextYear = viewYear;
+      let nextMonth = viewMonthIndex + delta;
+      if (nextMonth < 0) {
+        nextYear -= 1;
+        nextMonth = 11;
+      } else if (nextMonth > 11) {
+        nextYear += 1;
+        nextMonth = 0;
+      }
+      const clamped = clampViewMonth(nextYear, nextMonth);
+      viewYear = clamped.year;
+      viewMonthIndex = clamped.monthIndex;
+      renderCalendar(kr, true);
+    }
+
+    function resetToCurrentMonth() {
+      const kr = getKoreaNow();
+      const clamped = clampViewMonth(kr.year, kr.monthIndex);
+      viewYear = clamped.year;
+      viewMonthIndex = clamped.monthIndex;
+      renderCalendar(kr, true);
+    }
+
+    function renderCalendar(kr, force = false) {
+      const todayKey = `${kr.year}-${kr.monthIndex}-${kr.date}`;
+
+      // 자정이 지나 날짜가 바뀌면 보고 있던 달도 오늘 달로 자동 동기화
+      if (todayKey !== lastTodayKey) {
+        lastTodayKey = todayKey;
+        const clamped = clampViewMonth(kr.year, kr.monthIndex);
+        viewYear = clamped.year;
+        viewMonthIndex = clamped.monthIndex;
+      }
+
+      const renderStateKey = `${todayKey}|${viewYear}-${viewMonthIndex}`;
+      if (!force && renderStateKey === lastRenderStateKey) return;
+      lastRenderStateKey = renderStateKey;
+
+      // 상단 시계 날짜는 항상 실제 오늘 날짜 표시
       document.getElementById("dateTop").textContent =
-        `${year}년 ${monthIndex + 1}월 ${date}일 ${WEEKDAYS_KO[weekday]}`;
-      document.getElementById("calMonth").textContent = `${year}년 ${monthIndex + 1}월`;
-      document.getElementById("todayPill").textContent = `오늘 ${date}일`;
+        `${kr.year}년 ${kr.monthIndex + 1}월 ${kr.date}일 ${WEEKDAYS_KO[kr.weekday]}`;
 
-      const firstDayOfMonth = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
-      const lastDateOfMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+      // 달력 헤더 연월 및 이동 버튼 상태
+      document.getElementById("calMonth").textContent = `${viewYear}년 ${viewMonthIndex + 1}월`;
+      document.getElementById("prevMonthBtn").disabled =
+        viewYear === MIN_YEAR && viewMonthIndex === 0;
+      document.getElementById("nextMonthBtn").disabled =
+        viewYear === MAX_YEAR && viewMonthIndex === 11;
+
+      const isCurrentMonth = viewYear === kr.year && viewMonthIndex === kr.monthIndex;
+      const todayPill = document.getElementById("todayPill");
+      if (isCurrentMonth) {
+        todayPill.textContent = `오늘 ${kr.date}일`;
+        todayPill.classList.remove("is-other-month");
+      } else {
+        todayPill.textContent = "오늘로";
+        todayPill.classList.add("is-other-month");
+      }
+
+      const firstDayOfMonth = new Date(Date.UTC(viewYear, viewMonthIndex, 1)).getUTCDay();
+      const lastDateOfMonth = new Date(Date.UTC(viewYear, viewMonthIndex + 1, 0)).getUTCDate();
       const totalSlots = firstDayOfMonth + lastDateOfMonth;
       const rowCount = totalSlots > 35 ? 6 : 5;
       const cellCount = rowCount * 7;
@@ -772,7 +896,7 @@
       grid.classList.toggle("six-weeks", rowCount === 6);
       grid.innerHTML = "";
 
-      const mm = String(monthIndex + 1).padStart(2, "0");
+      const mm = String(viewMonthIndex + 1).padStart(2, "0");
 
       for (let idx = 0; idx < cellCount; idx++) {
         const dayNum = idx - firstDayOfMonth + 1;
@@ -784,9 +908,9 @@
 
         if (dayNum >= 1 && dayNum <= lastDateOfMonth) {
           const dd = String(dayNum).padStart(2, "0");
-          const holidayName = KR_HOLIDAYS[`${year}-${mm}-${dd}`] || "";
+          const holidayName = KR_HOLIDAYS[`${viewYear}-${mm}-${dd}`] || "";
           if (holidayName) cell.classList.add("cal-holiday");
-          if (dayNum === date) cell.classList.add("today");
+          if (isCurrentMonth && dayNum === kr.date) cell.classList.add("today");
 
           const numEl = document.createElement("div");
           numEl.className = "cal-day-num";
@@ -829,6 +953,30 @@
       renderCalendar(kr);
     }
 
+    // 월 이동 버튼 및 터치 스와이프 이벤트
+    document.getElementById("prevMonthBtn").addEventListener("click", () => changeMonth(-1));
+    document.getElementById("nextMonthBtn").addEventListener("click", () => changeMonth(1));
+    document.getElementById("todayPill").addEventListener("click", resetToCurrentMonth);
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const calendarCard = document.getElementById("calendarCard");
+    calendarCard.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    calendarCard.addEventListener("touchend", (e) => {
+      if (e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        changeMonth(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    // 관리자 모달 제어
     function syncAdminButtons() {
       document.querySelectorAll("#hourModeGroup .admin-option").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.mode === hourMode);
