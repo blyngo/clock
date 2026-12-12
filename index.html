@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>시계 · 달력</title>
+  <style>
+    :root {
+      --sky-top: #182248;
+      --sky-mid: #4a2c5e;
+      --sky-bot: #d96b38;
+      --card-bg: rgba(12, 18, 36, 0.48);
+      --card-border: rgba(255, 255, 255, 0.28);
+      --text-main: #ffffff;
+      --accent: #ffd166;
+      --today-bg: #ffd166;
+      --today-text: #14192b;
+      --holiday-color: #ff8a80;
+      --sat-color: #82b1ff;
+      --sun-opacity: 0;
+      --sun-x: 75%;
+      --sun-y: 22%;
+      --moon-opacity: 0.9;
+      --moon-crescent: 0;
+      --stars-opacity: 0.75;
+      --clouds-opacity: 0.25;
+      --hill-back: #1e2d4a;
+      --hill-front: #142038;
+      --window-glow: #ffd166;
+      --window-opacity: 1;
+      --glow-color: rgba(255, 160, 90, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-bot) 100%);
+      transition: background 1s ease;
+    }
+
+    .sky-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .sky-stars {
+      position: absolute;
+      inset: 0;
+      opacity: var(--stars-opacity);
+      transition: opacity 1s ease;
+      background-image:
+        radial-gradient(2.5px 2.5px at 10% 12%, #fff, transparent),
+        radial-gradient(2px 2px at 24% 7%, rgba(255,255,255,0.9), transparent),
+        radial-gradient(3px 3px at 39% 18%, #fff, transparent),
+        radial-gradient(2px 2px at 55% 9%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(2.5px 2.5px at 71% 15%, #fff, transparent),
+        radial-gradient(2.5px 2.5px at 88% 8%, rgba(255,255,255,0.95), transparent),
+        radial-gradient(2px 2px at 17% 28%, rgba(255,255,255,0.8), transparent),
+        radial-gradient(2.5px 2.5px at 64% 26%, #fff, transparent),
+        radial-gradient(2px 2px at 92% 24%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(2px 2px at 31% 36%, rgba(255,255,255,0.75), transparent);
+      animation: twinkle 3.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { filter: brightness(0.85); }
+      100% { filter: brightness(1.25); }
+    }
+
+    /* 귀여운 웃는 태양 */
+    .sky-sun {
+      position: absolute;
+      left: var(--sun-x);
+      top: var(--sun-y);
+      width: clamp(84px, 14vw, 156px);
+      height: clamp(84px, 14vw, 156px);
+      opacity: var(--sun-opacity);
+      transform: translate(-50%, -50%);
+      transition: all 1s ease;
+      filter: drop-shadow(0 0 28px rgba(255, 210, 70, 0.85));
+    }
+
+    /* 귀여운 달 */
+    .sky-moon {
+      position: absolute;
+      right: 7%;
+      top: 6%;
+      width: clamp(72px, 12vw, 132px);
+      height: clamp(72px, 12vw, 132px);
+      opacity: var(--moon-opacity);
+      transition: opacity 1s ease;
+      filter: drop-shadow(0 0 24px rgba(255, 243, 180, 0.75));
+    }
+
+    /* 둥실둥실 구름 */
+    .sky-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.65);
+      border-radius: 999px;
+      opacity: var(--clouds-opacity);
+      transition: opacity 1s ease;
+      box-shadow: 0 6px 16px rgba(255, 255, 255, 0.25);
+    }
+
+    .sky-cloud::before, .sky-cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+
+    .sky-cloud.c1 {
+      width: 170px;
+      height: 46px;
+      top: 12%;
+      left: -210px;
+      animation: drift 42s linear infinite;
+    }
+    .sky-cloud.c1::before { width: 76px; height: 76px; top: -32px; left: 24px; }
+    .sky-cloud.c1::after { width: 58px; height: 58px; top: -20px; left: 82px; }
+
+    .sky-cloud.c2 {
+      width: 210px;
+      height: 54px;
+      top: 24%;
+      left: -250px;
+      animation: drift 56s linear infinite;
+      animation-delay: -20s;
+    }
+    .sky-cloud.c2::before { width: 88px; height: 88px; top: -36px; left: 32px; }
+    .sky-cloud.c2::after { width: 68px; height: 68px; top: -24px; left: 102px; }
+
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(calc(100vw + 320px)); }
+    }
+
+    /* 하단 귀여운 언덕과 집 SVG */
+    .sky-scenery {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      height: clamp(110px, 22vh, 220px);
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      padding: 10px 12px 14px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 820px) and (orientation: landscape) {
+      .app {
+        padding: 18px 22px;
+        grid-template-columns: 1fr 1.08fr;
+        grid-template-rows: minmax(0, 1fr);
+        gap: 18px;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 22px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3), inset 0 0 20px var(--glow-color);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      min-height: 0;
+    }
+
+    /* 시계 영역 정중앙 정렬 */
+    .clock-card {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    @media (min-width: 820px) and (orientation: landscape) {
+      .clock-card {
+        gap: 16px;
+        padding: 20px 24px;
+      }
+    }
+
+    .date-top {
+      width: 100%;
+      text-align: center;
+      font-size: clamp(1.25rem, 3.5vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .time-row {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .ampm {
+      font-size: clamp(1.3rem, 3.6vw, 2.8rem);
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .ampm.hidden {
+      display: none;
+      margin-right: 0;
+    }
+
+    .time-hm {
+      font-size: clamp(3.1rem, 11.5vw, 8.5rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+    }
+
+    .period-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 18px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      font-size: clamp(1.15rem, 3vw, 2.2rem);
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .calendar-card {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr);
+      gap: 6px;
+    }
+
+    @media (min-width: 820px) and (orientation: landscape) {
+      .calendar-card {
+        padding: 18px 22px;
+        gap: 10px;
+      }
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-month {
+      font-size: clamp(1.15rem, 3vw, 2.1rem);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .today-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--today-bg);
+      color: var(--today-text);
+      font-size: clamp(0.85rem, 2vw, 1.25rem);
+      font-weight: 800;
+      text-shadow: none;
+    }
+
+    .weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: clamp(0.95rem, 2.4vw, 1.65rem);
+      font-weight: 800;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .weekdays .cal-sun-col { color: var(--holiday-color); }
+    .weekdays .cal-sat-col { color: var(--sat-color); }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .days-grid.six-weeks {
+      grid-template-rows: repeat(6, minmax(0, 1fr));
+    }
+
+    .day-cell {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 2px 1px;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .cal-day-num {
+      font-size: clamp(1.05rem, 2.9vw, 2.15rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .cal-holiday-name {
+      font-size: clamp(0.62rem, 1.3vw, 0.88rem);
+      font-weight: 700;
+      line-height: 1.05;
+      min-height: 1.05em;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.04em;
+    }
+
+    .day-cell.cal-sun,
+    .day-cell.cal-holiday {
+      color: var(--holiday-color);
+    }
+
+    .day-cell.cal-sat:not(.cal-holiday) {
+      color: var(--sat-color);
+    }
+
+    .day-cell.empty {
+      pointer-events: none;
+    }
+
+    .day-cell.today {
+      background: var(--today-bg);
+      color: var(--today-text);
+      font-weight: 900;
+      text-shadow: none;
+      box-shadow: 0 3px 12px rgba(255, 209, 102, 0.65);
+    }
+
+    .day-cell.today.cal-holiday,
+    .day-cell.today.cal-sun {
+      color: #b91c1c;
+    }
+
+    .admin-btn {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      z-index: 20;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(15, 23, 42, 0.55);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+
+    .admin-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .admin-modal-backdrop.open { display: flex; }
+
+    .admin-modal {
+      width: 100%;
+      max-width: 380px;
+      background: #182038;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 20px;
+      padding: 20px;
+      color: #fff;
+      text-shadow: none;
+    }
+
+    .admin-modal h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-group { margin-bottom: 14px; }
+
+    .admin-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .admin-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .admin-option {
+      flex: 1;
+      min-width: 60px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-option.active {
+      background: var(--accent);
+      color: #14192b;
+      border-color: var(--accent);
+    }
+
+    .close-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 10px;
+      border: none;
+      border-radius: 12px;
+      background: #334155;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-layer" aria-hidden="true">
+    <div class="sky-stars"></div>
+
+    <!-- 귀여운 웃는 해 -->
+    <svg class="sky-sun" viewBox="0 0 120 120">
+      <g stroke="#ffe066" stroke-width="5" stroke-linecap="round">
+        <line x1="60" y1="6" x2="60" y2="18" />
+        <line x1="60" y1="102" x2="60" y2="114" />
+        <line x1="6" y1="60" x2="18" y2="60" />
+        <line x1="102" y1="60" x2="114" y2="60" />
+        <line x1="21" y1="21" x2="30" y2="30" />
+        <line x1="90" y1="90" x2="99" y2="99" />
+        <line x1="99" y1="21" x2="90" y2="30" />
+        <line x1="30" y1="90" x2="21" y2="99" />
+      </g>
+      <circle cx="60" cy="60" r="34" fill="#ffd43b" />
+      <circle cx="48" cy="54" r="3.5" fill="#4a3200" />
+      <circle cx="72" cy="54" r="3.5" fill="#4a3200" />
+      <circle cx="41" cy="62" r="4.5" fill="#ff8787" opacity="0.7" />
+      <circle cx="79" cy="62" r="4.5" fill="#ff8787" opacity="0.7" />
+      <path d="M51 66 Q60 75 69 66" fill="none" stroke="#4a3200" stroke-width="3.5" stroke-linecap="round" />
+    </svg>
+
+    <!-- 귀여운 달 -->
+    <svg class="sky-moon" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="36" fill="#fff3bf" />
+      <circle cx="47" cy="48" r="6" fill="#f5df90" />
+      <circle cx="73" cy="67" r="8" fill="#f5df90" />
+      <circle cx="52" cy="74" r="4" fill="#f5df90" />
+      <circle cx="49" cy="55" r="3" fill="#5c4d1c" />
+      <circle cx="69" cy="55" r="3" fill="#5c4d1c" />
+      <path d="M53 64 Q60 70 67 64" fill="none" stroke="#5c4d1c" stroke-width="3" stroke-linecap="round" />
+    </svg>
+
+    <div class="sky-cloud c1"></div>
+    <div class="sky-cloud c2"></div>
+
+    <!-- 하단 언덕 & 작은 집 실루엣 일러스트 -->
+    <svg class="sky-scenery" viewBox="0 0 1200 220" preserveAspectRatio="none">
+      <path d="M0,140 Q280,55 620,130 T1200,105 L1200,220 L0,220 Z" fill="var(--hill-back)" style="transition: fill 1s ease;" />
+      <path d="M0,165 Q360,105 760,155 T1200,140 L1200,220 L0,220 Z" fill="var(--hill-front)" style="transition: fill 1s ease;" />
+      <!-- 작은 집 -->
+      <g transform="translate(150, 108)">
+        <rect x="10" y="22" width="44" height="30" rx="3" fill="#f8f9fa" opacity="0.9" />
+        <polygon points="4,24 32,4 60,24" fill="#e03131" />
+        <rect x="27" y="35" width="10" height="17" fill="#5c3a21" />
+        <rect x="15" y="28" width="9" height="9" rx="1.5" fill="var(--window-glow)" opacity="var(--window-opacity)" />
+        <rect x="40" y="28" width="9" height="9" rx="1.5" fill="var(--window-glow)" opacity="var(--window-opacity)" />
+      </g>
+      <!-- 작은 나무들 -->
+      <g transform="translate(230, 118)">
+        <rect x="11" y="26" width="6" height="16" fill="#5c3a21" />
+        <circle cx="14" cy="18" r="14" fill="#2b8a3e" opacity="0.9" />
+      </g>
+      <g transform="translate(960, 110)">
+        <rect x="13" y="28" width="6" height="18" fill="#5c3a21" />
+        <circle cx="16" cy="18" r="16" fill="#2f9e44" opacity="0.9" />
+      </g>
+    </svg>
+  </div>
+
+  <main class="app">
+    <section class="card clock-card" aria-label="시계">
+      <div id="dateTop" class="date-top"></div>
+      <div class="time-row">
+        <span id="ampmText" class="ampm"></span>
+        <span id="timeHm" class="time-hm"></span>
+      </div>
+      <div id="periodBadge" class="period-badge">
+        <span id="periodIcon"></span>
+        <span id="periodText"></span>
+      </div>
+    </section>
+
+    <section class="card calendar-card" aria-label="달력">
+      <div class="cal-header">
+        <div id="calMonth" class="cal-month"></div>
+        <div id="todayPill" class="today-pill"></div>
+      </div>
+      <div class="weekdays">
+        <div class="cal-sun-col">일</div>
+        <div>월</div>
+        <div>화</div>
+        <div>수</div>
+        <div>목</div>
+        <div>금</div>
+        <div class="cal-sat-col">토</div>
+      </div>
+      <div id="daysGrid" class="days-grid"></div>
+    </section>
+  </main>
+
+  <button id="adminBtn" class="admin-btn" title="관리자 설정" aria-label="관리자 설정">⚙️</button>
+
+  <div id="adminModalBackdrop" class="admin-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="admin-modal">
+      <h2>
+        <span id="adminTitle">관리자 설정</span>
+        <button id="closeIconBtn" style="background:none;border:none;color:#fff;font-size:1.2rem;cursor:pointer;">✕</button>
+      </h2>
+
+      <div class="admin-group">
+        <label>시간 표시 방식</label>
+        <div class="admin-row" id="hourModeGroup">
+          <button type="button" class="admin-option active" data-mode="12">12시간제</button>
+          <button type="button" class="admin-option" data-mode="24">24시간제</button>
+        </div>
+      </div>
+
+      <div class="admin-group">
+        <label>시간대 배경 미리보기</label>
+        <div class="admin-row" id="previewGroup">
+          <button type="button" class="admin-option active" data-preview="auto">자동</button>
+          <button type="button" class="admin-option" data-preview="dawn">새벽</button>
+          <button type="button" class="admin-option" data-preview="morning">아침</button>
+          <button type="button" class="admin-option" data-preview="afternoon">오후</button>
+          <button type="button" class="admin-option" data-preview="evening">저녁</button>
+          <button type="button" class="admin-option" data-preview="night">밤</button>
+        </div>
+      </div>
+
+      <button type="button" id="closeModalBtn" class="close-btn">닫기</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "grandpa_clock_hour_mode_v1";
+    let savedMode = "12";
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === "24") savedMode = "24";
+    } catch (_) {}
+
+    let hourMode = savedMode;
+    let previewPeriod = "auto";
+    let lastRenderedDayKey = "";
+
+    // 대한민국 법정공휴일 및 대체공휴일 (2026~2027년)
+    const KR_HOLIDAYS = {
+      "2026-01-01": "신정",
+      "2026-02-16": "설날 연휴",
+      "2026-02-17": "설날",
+      "2026-02-18": "설날 연휴",
+      "2026-03-01": "삼일절",
+      "2026-03-02": "대체공휴일",
+      "2026-05-01": "노동절",
+      "2026-05-05": "어린이날",
+      "2026-05-24": "부처님오신날",
+      "2026-05-25": "대체공휴일",
+      "2026-06-03": "지방선거",
+      "2026-06-06": "현충일",
+      "2026-07-17": "제헌절",
+      "2026-08-15": "광복절",
+      "2026-08-17": "대체공휴일",
+      "2026-09-24": "추석 연휴",
+      "2026-09-25": "추석",
+      "2026-09-26": "추석 연휴",
+      "2026-10-03": "개천절",
+      "2026-10-05": "대체공휴일",
+      "2026-10-09": "한글날",
+      "2026-12-25": "성탄절",
+
+      "2027-01-01": "신정",
+      "2027-02-06": "설날 연휴",
+      "2027-02-07": "설날",
+      "2027-02-08": "설날 연휴",
+      "2027-02-09": "대체공휴일",
+      "2027-03-01": "삼일절",
+      "2027-05-01": "노동절",
+      "2027-05-05": "어린이날",
+      "2027-05-13": "부처님오신날",
+      "2027-06-06": "현충일",
+      "2027-07-17": "제헌절",
+      "2027-08-15": "광복절",
+      "2027-08-16": "대체공휴일",
+      "2027-09-14": "추석 연휴",
+      "2027-09-15": "추석",
+      "2027-09-16": "추석 연휴",
+      "2027-10-03": "개천절",
+      "2027-10-04": "대체공휴일",
+      "2027-10-09": "한글날",
+      "2027-10-11": "대체공휴일",
+      "2027-12-25": "성탄절",
+      "2027-12-27": "대체공휴일"
+    };
+
+    const PERIOD_THEMES = {
+      dawn: {
+        label: "새벽", icon: "🌌",
+        skyTop: "#0b112b", skyMid: "#1e2f63", skyBot: "#3d548a",
+        sunOpacity: 0, moonOpacity: 0.85, starsOpacity: 0.9, cloudsOpacity: 0.15,
+        hillBack: "#182447", hillFront: "#101933", windowOpacity: 0.3,
+        glowColor: "rgba(96, 130, 220, 0.25)"
+      },
+      morning: {
+        label: "아침", icon: "🌅",
+        skyTop: "#4dabf7", skyMid: "#a5d8ff", skyBot: "#fff3bf",
+        sunOpacity: 1, sunX: "22%", sunY: "32%", moonOpacity: 0, starsOpacity: 0, cloudsOpacity: 0.85,
+        hillBack: "#69db7c", hillFront: "#40c057", windowOpacity: 0,
+        glowColor: "rgba(255, 220, 120, 0.3)"
+      },
+      afternoon: {
+        label: "오후", icon: "☀️",
+        skyTop: "#1c7ed6", skyMid: "#4dabf7", skyBot: "#d0ebff",
+        sunOpacity: 1, sunX: "78%", sunY: "18%", moonOpacity: 0, starsOpacity: 0, cloudsOpacity: 0.9,
+        hillBack: "#51cf66", hillFront: "#2f9e44", windowOpacity: 0,
+        glowColor: "rgba(180, 230, 255, 0.25)"
+      },
+      evening: {
+        label: "저녁", icon: "🌇",
+        skyTop: "#2b1e54", skyMid: "#9c3668", skyBot: "#f76707",
+        sunOpacity: 0.9, sunX: "80%", sunY: "64%", moonOpacity: 0.45, starsOpacity: 0.35, cloudsOpacity: 0.5,
+        hillBack: "#4a2545", hillFront: "#2d162c", windowOpacity: 0.9,
+        glowColor: "rgba(247, 103, 7, 0.35)"
+      },
+      night: {
+        label: "밤", icon: "🌙",
+        skyTop: "#060918", skyMid: "#111936", skyBot: "#1e2952",
+        sunOpacity: 0, moonOpacity: 1, starsOpacity: 1, cloudsOpacity: 0.12,
+        hillBack: "#131b36", hillFront: "#0b1024", windowOpacity: 1,
+        glowColor: "rgba(120, 150, 255, 0.25)"
+      }
+    };
+
+    const WEEKDAYS_KO = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
+
+    function getKoreaNow() {
+      try {
+        const formatter = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Seoul",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        });
+        const parts = Object.fromEntries(
+          formatter.formatToParts(new Date())
+            .filter((p) => p.type !== "literal")
+            .map((p) => [p.type, p.value])
+        );
+        const year = Number(parts.year);
+        const monthIndex = Number(parts.month) - 1;
+        const date = Number(parts.day);
+        const hours24 = Number(parts.hour) % 24;
+        const minutes = Number(parts.minute);
+        const weekday = new Date(Date.UTC(year, monthIndex, date)).getUTCDay();
+        return { year, monthIndex, date, hours24, minutes, weekday };
+      } catch (_) {
+        const now = new Date();
+        const kst = new Date(now.getTime() + 9 * 3600 * 1000);
+        return {
+          year: kst.getUTCFullYear(),
+          monthIndex: kst.getUTCMonth(),
+          date: kst.getUTCDate(),
+          hours24: kst.getUTCHours(),
+          minutes: kst.getUTCMinutes(),
+          weekday: kst.getUTCDay()
+        };
+      }
+    }
+
+    function getPeriodByHour(hour) {
+      if (hour < 6) return "dawn";
+      if (hour < 12) return "morning";
+      if (hour < 18) return "afternoon";
+      if (hour < 21) return "evening";
+      return "night";
+    }
+
+    function applyTheme(periodKey) {
+      const theme = PERIOD_THEMES[periodKey] || PERIOD_THEMES.night;
+      const root = document.documentElement.style;
+      root.setProperty("--sky-top", theme.skyTop);
+      root.setProperty("--sky-mid", theme.skyMid);
+      root.setProperty("--sky-bot", theme.skyBot);
+      root.setProperty("--sun-opacity", String(theme.sunOpacity));
+      if (theme.sunX) root.setProperty("--sun-x", theme.sunX);
+      if (theme.sunY) root.setProperty("--sun-y", theme.sunY);
+      root.setProperty("--moon-opacity", String(theme.moonOpacity));
+      root.setProperty("--stars-opacity", String(theme.starsOpacity));
+      root.setProperty("--clouds-opacity", String(theme.cloudsOpacity));
+      root.setProperty("--hill-back", theme.hillBack);
+      root.setProperty("--hill-front", theme.hillFront);
+      root.setProperty("--window-opacity", String(theme.windowOpacity));
+      root.setProperty("--glow-color", theme.glowColor);
+
+      document.getElementById("periodIcon").textContent = theme.icon;
+      document.getElementById("periodText").textContent = theme.label;
+    }
+
+    function renderCalendar(kr) {
+      const { year, monthIndex, date, weekday } = kr;
+      const dayKey = `${year}-${monthIndex + 1}-${date}`;
+      if (dayKey === lastRenderedDayKey) return;
+      lastRenderedDayKey = dayKey;
+
+      document.getElementById("dateTop").textContent =
+        `${year}년 ${monthIndex + 1}월 ${date}일 ${WEEKDAYS_KO[weekday]}`;
+      document.getElementById("calMonth").textContent = `${year}년 ${monthIndex + 1}월`;
+      document.getElementById("todayPill").textContent = `오늘 ${date}일`;
+
+      const firstDayOfMonth = new Date(Date.UTC(year, monthIndex, 1)).getUTCDay();
+      const lastDateOfMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+      const totalSlots = firstDayOfMonth + lastDateOfMonth;
+      const rowCount = totalSlots > 35 ? 6 : 5;
+      const cellCount = rowCount * 7;
+
+      const grid = document.getElementById("daysGrid");
+      grid.classList.toggle("six-weeks", rowCount === 6);
+      grid.innerHTML = "";
+
+      const mm = String(monthIndex + 1).padStart(2, "0");
+
+      for (let idx = 0; idx < cellCount; idx++) {
+        const dayNum = idx - firstDayOfMonth + 1;
+        const colIndex = idx % 7;
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+        if (colIndex === 0) cell.classList.add("cal-sun");
+        if (colIndex === 6) cell.classList.add("cal-sat");
+
+        if (dayNum >= 1 && dayNum <= lastDateOfMonth) {
+          const dd = String(dayNum).padStart(2, "0");
+          const holidayName = KR_HOLIDAYS[`${year}-${mm}-${dd}`] || "";
+          if (holidayName) cell.classList.add("cal-holiday");
+          if (dayNum === date) cell.classList.add("today");
+
+          const numEl = document.createElement("div");
+          numEl.className = "cal-day-num";
+          numEl.textContent = String(dayNum);
+
+          const holEl = document.createElement("div");
+          holEl.className = "cal-holiday-name";
+          holEl.textContent = holidayName;
+
+          cell.appendChild(numEl);
+          cell.appendChild(holEl);
+        } else {
+          cell.classList.add("empty");
+        }
+        grid.appendChild(cell);
+      }
+    }
+
+    function updateClock() {
+      const kr = getKoreaNow();
+      const { hours24, minutes } = kr;
+      const minStr = String(minutes).padStart(2, "0");
+
+      const ampmEl = document.getElementById("ampmText");
+      const timeHmEl = document.getElementById("timeHm");
+
+      if (hourMode === "12") {
+        const isPM = hours24 >= 12;
+        const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+        ampmEl.classList.remove("hidden");
+        ampmEl.textContent = isPM ? "오후" : "오전";
+        timeHmEl.textContent = `${hours12}:${minStr}`;
+      } else {
+        ampmEl.classList.add("hidden");
+        timeHmEl.textContent = `${String(hours24).padStart(2, "0")}:${minStr}`;
+      }
+
+      const activePeriod = previewPeriod === "auto" ? getPeriodByHour(hours24) : previewPeriod;
+      applyTheme(activePeriod);
+      renderCalendar(kr);
+    }
+
+    function syncAdminButtons() {
+      document.querySelectorAll("#hourModeGroup .admin-option").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.mode === hourMode);
+      });
+      document.querySelectorAll("#previewGroup .admin-option").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preview === previewPeriod);
+      });
+    }
+
+    const modalBackdrop = document.getElementById("adminModalBackdrop");
+    document.getElementById("adminBtn").addEventListener("click", () => {
+      syncAdminButtons();
+      modalBackdrop.classList.add("open");
+    });
+
+    function closeModal() { modalBackdrop.classList.remove("open"); }
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("closeIconBtn").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+    document.getElementById("hourModeGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".admin-option");
+      if (!btn) return;
+      hourMode = btn.dataset.mode;
+      try { localStorage.setItem(STORAGE_KEY, hourMode); } catch (_) {}
+      syncAdminButtons();
+      updateClock();
+    });
+
+    document.getElementById("previewGroup").addEventListener("click", (e) => {
+      const btn = e.target.closest(".admin-option");
+      if (!btn) return;
+      previewPeriod = btn.dataset.preview;
+      syncAdminButtons();
+      updateClock();
+    });
+
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
